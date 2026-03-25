@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Roja Vino</title>
+    <style>
+        :root {
+            --bg-color: #2c0509;
+            --calc-body: #4a0e16;
+            --screen-bg: #1a0205;
+            --btn-num: #722f37;
+            --btn-op: #5a1a25;
+            --btn-special: #8b0000;
+            --text-color: #ffcccc;
+            --accent: #ff4d4d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at center, #3d0000 0%, #1a0000 100%);
+        }
+
+        .calculator {
+            width: 320px;
+            background: var(--calc-body);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 
+                0 20px 50px rgba(0, 0, 0, 0.6),
+                inset 0 2px 5px rgba(255, 255, 255, 0.1);
+            border: 1px solid #631824;
+        }
+
+        .display-container {
+            background: var(--screen-bg);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.8);
+            border: 1px solid #33050a;
+        }
+
+        #display {
+            width: 100%;
+            height: 60px;
+            background: transparent;
+            border: none;
+            color: var(--text-color);
+            font-size: 2.5rem;
+            text-align: right;
+            outline: none;
+            text-shadow: 0 0 5px rgba(255, 204, 204, 0.3);
+        }
+
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        button {
+            height: 60px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            color: white;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        button:active {
+            transform: translateY(4px);
+            box-shadow: 0 0 0 rgba(0,0,0,0.3);
+        }
+
+        .btn-num {
+            background: linear-gradient(145deg, #722f37, #581e26);
+        }
+
+        .btn-op {
+            background: linear-gradient(145deg, #8b3a3a, #662323);
+            color: #ffaaaa;
+        }
+
+        .btn-func {
+            background: linear-gradient(145deg, #3d0508, #2a0000);
+            color: #ff6b6b;
+            font-size: 1.2rem;
+        }
+
+        .btn-one {
+            background: linear-gradient(145deg, #a00000, #700000);
+            border: 1px solid #ff3333;
+            animation: pulse-red 2s infinite;
+        }
+
+        .btn-zero {
+            background: linear-gradient(145deg, #a00000, #700000);
+            border: 1px solid #ff3333;
+            animation: pulse-red 2s infinite;
+        }
+
+        .btn-two {
+            background: linear-gradient(145deg, #a00000, #700000);
+            border: 1px solid #ff3333;
+            animation: pulse-red 2s infinite;
+        }
+
+        .btn-three {
+            background: linear-gradient(145deg, #a00000, #700000);
+            border: 1px solid #ff3333;
+            animation: pulse-red 2s infinite;
+        }
+
+        .btn-four {
+            background: linear-gradient(145deg, #a00000, #700000);
+            border: 1px solid #ff3333;
+            animation: pulse-red 2s infinite;
+        }
+
+        .btn-five {
+            background: linear-gradient(145deg, #a00000, #700000);
+            border: 1px solid #ff3333;
+            animation: pulse-red 2s infinite;
+        }
+
+        .btn-six {
+            background: linear-gradient(145deg, #a00000, #700000);
+            border: 1px solid #ff3333;
+            animation: pulse-red 2s infinite;
+        }
+
+        .btn-seven {
+            background: linear-gradient(145deg, #a00000, #700000);
+            border: 1px solid #ff3333;
+            animation: pulse-red 2s infinite;
+        }
+
+        .btn-eight {
+            background: linear-gradient(145deg, #a00000, #700000);
+            border: 1px solid #ff3333;
+            animation: pulse-red 2s infinite;
+        }
+
+        .btn-nine {
+            background: linear-gradient(145deg, #a00000, #700000);
+            border: 1px solid #ff3333;
+            animation: pulse-red 2s infinite;
+        }
+
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(255, 0, 0, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 0, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 0, 0, 0); }
+        }
+
+        .status-indicator {
+            text-align: center;
+            color: #ff4d4d;
+            font-size: 0.8rem;
+            margin-top: 15px;
+            height: 20px;
+            opacity: 0.7;
+        }
+
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(0);
+            animation: ripple-animation 0.6s linear;
+            pointer-events: none;
+        }
+
+        @keyframes ripple-animation {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <div class="display-container">
+            <input type="text" id="display" value="0" readonly>
+        </div>
+        
+        <div class="buttons-grid">
+            <button class="btn-func" onclick="clearDisplay()">AC</button>
+            <button class="btn-func" onclick="deleteChar()">DEL</button>
+            <button class="btn-op" onclick="appendOperator('%')">%</button>
+            <button class="btn-op" onclick="appendOperator('/')">÷</button>
+            
+            <button class="btn-seven" id="sevenBtn" onclick="handleSeven()">7</button>
+            <button class="btn-eight" id="eightBtn" onclick="handleEight()">8</button>
+            <button class="btn-nine" id="nineBtn" onclick="handleNine()">9</button>
+            <button class="btn-op" onclick="appendOperator('*')">×</button>
+            
+            <button class="btn-four" id="fourBtn" onclick="handleFour()">4</button>
+            <button class="btn-five" id="fiveBtn" onclick="handleFive()">5</button>
+            <button class="btn-six" id="sixBtn" onclick="handleSix()">6</button>
+            <button class="btn-op" onclick="appendOperator('-')">−</button>
+            
+            <button class="btn-one" id="oneBtn" onclick="handleOne()">1</button>
+            <button class="btn-two" id="twoBtn" onclick="handleTwo()">2</button>
+            <button class="btn-three" id="threeBtn" onclick="handleThree()">3</button>
+            <button class="btn-op" onclick="appendOperator('+')">+</button>
+            
+            <button class="btn-zero" id="zeroBtn" onclick="handleZero()">0</button>
+            <button class="btn-num" onclick="appendNumber('.')">.</button>
+            <button class="btn-op" style="background: #ff4d4d;" onclick="calculate()">=</button>
+        </div>
+
+        <div class="status-indicator" id="status">Listo</div>
+    </div>
+
+    <!-- Audio for number 1 -->
+    <audio id="oneAudio" preload="auto">
+        <source src="https://ia601901.us.archive.org/27/items/nueva-grabacion-4_202603/Nueva%20grabacio%CC%81n.m4a" type="audio/mp4">
+    </audio>
+
+    <!-- Audio for number 2 -->
+    <audio id="twoAudio" preload="auto">
+        <source src="https://ia601901.us.archive.org/27/items/nueva-grabacion-4_202603/Nueva%20grabacio%CC%81n%202.m4a" type="audio/mp4">
+    </audio>
+
+    <!-- Audio for number 3 -->
+    <audio id="threeAudio" preload="auto">
+        <source src="https://ia600601.us.archive.org/18/items/nueva-grabacion-4_20260324/Nueva%20grabacio%CC%81n%203.m4a" type="audio/mp4">
+    </audio>
+
+    <!-- Audio for number 4 -->
+    <audio id="fourAudio" preload="auto">
+        <source src="https://ia600601.us.archive.org/18/items/nueva-grabacion-4_20260324/Nueva%20grabacio%CC%81n%204.m4a" type="audio/mp4">
+    </audio>
+
+    <!-- Audio for number 5 -->
+    <audio id="fiveAudio" preload="auto">
+        <source src="https://ia600601.us.archive.org/18/items/nueva-grabacion-4_20260324/Nueva%20grabacio%CC%81n%205.m4a" type="audio/mp4">
+    </audio>
+
+    <!-- Audio for number 6 -->
+    <audio id="sixAudio" preload="auto">
+        <source src="https://ia600601.us.archive.org/18/items/nueva-grabacion-4_20260324/Nueva%20grabacio%CC%81n%206.m4a" type="audio/mp4">
+    </audio>
+
+    <!-- Audio for number 7 -->
+    <audio id="sevenAudio" preload="auto">
+        <source src="https://ia600601.us.archive.org/18/items/nueva-grabacion-4_20260324/Nueva%20grabacio%CC%81n%207.m4a" type="audio/mp4">
+    </audio>
+
+    <!-- Audio for number 8 -->
+    <audio id="eightAudio" preload="auto">
+        <source src="https://ia600601.us.archive.org/18/items/nueva-grabacion-4_20260324/Nueva%20grabacio%CC%81n%208.m4a" type="audio/mp4">
+    </audio>
+
+    <!-- Audio for number 9 -->
+    <audio id="nineAudio" preload="auto">
+        <source src="https://ia600601.us.archive.org/18/items/nueva-grabacion-4_20260324/Nueva%20grabacio%CC%81n%209.m4a" type="audio/mp4">
+    </audio>
+
+    <!-- Audio for number 0 -->
+    <audio id="zeroAudio" preload="auto">
+        <source src="https://ia601901.us.archive.org/27/items/nueva-grabacion-4_202603/Nueva%20grabacio%CC%81n%2010.m4a" type="audio/mp4">
+    </audio>
+
+    <script>
+        const display = document.getElementById('display');
+        const oneAudio = document.getElementById('oneAudio');
+        const twoAudio = document.getElementById('twoAudio');
+        const threeAudio = document.getElementById('threeAudio');
+        const fourAudio = document.getElementById('fourAudio');
+        const fiveAudio = document.getElementById('fiveAudio');
+        const sixAudio = document.getElementById('sixAudio');
+        const sevenAudio = document.getElementById('sevenAudio');
+        const eightAudio = document.getElementById('eightAudio');
+        const nineAudio = document.getElementById('nineAudio');
+        const zeroAudio = document.getElementById('zeroAudio');
+        const statusText = document.getElementById('status');
+        let currentInput = '0';
+        let shouldResetScreen = false;
+
+        document.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                let x = e.clientX - e.target.getBoundingClientRect().left;
+                let y = e.clientY - e.target.getBoundingClientRect().top;
+                
+                let ripples = document.createElement('span');
+                ripples.style.left = x + 'px';
+                ripples.style.top = y + 'px';
+                ripples.classList.add('ripple');
+                this.appendChild(ripples);
+
+                setTimeout(() => {
+                    ripples.remove()
+                }, 600);
+            });
+        });
+
+        function updateDisplay() {
+            if (currentInput.length > 12) {
+                display.value = currentInput.substring(0, 12);
+            } else {
+                display.value = currentInput;
+            }
+        }
+
+        function appendNumber(number) {
+            if (currentInput === '0' || shouldResetScreen) {
+                currentInput = number;
+                shouldResetScreen = false;
+            } else {
+                currentInput += number;
+            }
+            updateDisplay();
+        }
+
+        function appendOperator(operator) {
+            const lastChar = currentInput.slice(-1);
+            if (['+', '-', '*', '/', '%'].includes(lastChar)) {
+                currentInput = currentInput.slice(0, -1) + operator;
+            } else {
+                currentInput += operator;
+            }
+            shouldResetScreen = false;
+            updateDisplay();
+        }
+
+        function clearDisplay() {
+            currentInput = '0';
+            shouldResetScreen = false;
+            updateDisplay();
+            statusText.innerText = "Borrado";
+            setTimeout(() => statusText.innerText = "Listo", 1000);
+        }
+
+        function deleteChar() {
+            if (shouldResetScreen) {
+                clearDisplay();
+                return;
+            }
+            if (currentInput.length === 1) {
+                currentInput = '0';
+            } else {
+                currentInput = currentInput.slice(0, -1);
+            }
+            updateDisplay();
+        }
+
+        function calculate() {
+            try {
+                let expression = currentInput.replace(/×/g, '*').replace(/÷/g, '/');
+                expression = expression.replace(/(\d+)%/g, '($1/100)');
+                
+                const result = eval(expression);
+                
+                if (!isFinite(result)) {
+                    currentInput = "Error";
+                    shouldResetScreen = true;
+                } else {
+                    currentInput = result.toString();
+                    shouldResetScreen = true;
+                }
+            } catch (error) {
+                currentInput = "Error";
+                shouldResetScreen = true;
+            }
+            updateDisplay();
+        }
+
+        function handleOne() {
+            playAudio(oneAudio, '1');
+            
+            if (currentInput === '0' || shouldResetScreen) {
+                currentInput = '1';
+                shouldResetScreen = false;
+            } else {
+                currentInput += '1';
+            }
+            updateDisplay();
+        }
+
+        function handleTwo() {
+            playAudio(twoAudio, '2');
+            
+            if (currentInput === '0' || shouldResetScreen) {
+                currentInput = '2';
+                shouldResetScreen = false;
+            } else {
+                currentInput += '2';
+            }
+            updateDisplay();
+        }
+
+        function handleThree() {
+            playAudio(threeAudio, '3');
+            
+            if (currentInput === '0' || shouldResetScreen) {
+                currentInput = '3';
+                shouldResetScreen = false;
+            } else {
+                currentInput += '3';
+            }
+            updateDisplay();
+        }
+
+        function handleFour() {
+            playAudio(fourAudio, '4');
+            
+            if (currentInput === '0' || shouldResetScreen) {
+                currentInput = '4';
+                shouldResetScreen = false;
+            } else {
+                currentInput += '4';
+            }
+            updateDisplay();
+        }
+
+        function handleFive() {
+            playAudio(fiveAudio, '5');
+            
+            if (currentInput === '0' || shouldResetScreen) {
+                currentInput = '5';
+                shouldResetScreen = false;
+            } else {
+                currentInput += '5';
+            }
+            updateDisplay();
+        }
+
+        function handleSix() {
+            playAudio(sixAudio, '6');
+            
+            if (currentInput === '0' || shouldResetScreen) {
+                currentInput = '6';
+                shouldResetScreen = false;
+            } else {
+                currentInput += '6';
+            }
+            updateDisplay();
+        }
+
+        function handleSeven() {
+            playAudio(sevenAudio, '7');
+            
+            if (currentInput === '0' || shouldResetScreen) {
+                currentInput = '7';
+                shouldResetScreen = false;
+            } else {
+                currentInput += '7';
+            }
+            updateDisplay();
+        }
+
+        function handleEight() {
+            playAudio(eightAudio, '8');
+            
+            if (currentInput === '0' || shouldResetScreen) {
+                currentInput = '8';
+                shouldResetScreen = false;
+            } else {
+                currentInput += '8';
+            }
+            updateDisplay();
+        }
+
+        function handleNine() {
+            playAudio(nineAudio, '9');
+            
+            if (currentInput === '0' || shouldResetScreen) {
+                currentInput = '9';
+                shouldResetScreen = false;
+            } else {
+                currentInput += '9';
+            }
+            updateDisplay();
+        }
+
+        function handleZero() {
+            playAudio(zeroAudio, '0');
+            
+            if (currentInput === '0' || shouldResetScreen) {
+                currentInput = '0';
+                shouldResetScreen = false;
+            } else {
+                currentInput += '0';
+            }
+            updateDisplay();
+        }
+
+        function playAudio(audioElement, number) {
+            statusText.innerText = "Reproduciendo audio...";
+            
+            audioElement.currentTime = 0;
+            
+            const playPromise = audioElement.play();
+            
+            if (playPromise !== undefined) {
+                playPromise.then(_ => {
+                    // Playback started successfully
+                })
+                .catch(error => {
+                    console.log("Autoplay prevented or audio error:", error);
+                    statusText.innerText = "Click de nuevo para reproducir";
+                });
+            }
+
+            audioElement.onended = () => {
+                statusText.innerText = "Listo";
+            };
+        }
+
+        document.addEventListener('keydown', (event) => {
+            const key = event.key;
+            
+            if (/[0-9]/.test(key)) {
+                if (key === '1') handleOne();
+                else if (key === '2') handleTwo();
+                else if (key === '3') handleThree();
+                else if (key === '4') handleFour();
+                else if (key === '5') handleFive();
+                else if (key === '6') handleSix();
+                else if (key === '7') handleSeven();
+                else if (key === '8') handleEight();
+                else if (key === '9') handleNine();
+                else if (key === '0') handleZero();
+                else appendNumber(key);
+            } else if (key === '.') {
+                appendNumber('.');
+            } else if (key === '+' || key === '-' || key === '*' || key === '/' || key === '%') {
+                appendOperator(key);
+            } else if (key === 'Enter' || key === '=') {
+                calculate();
+            } else if (key === 'Backspace') {
+                deleteChar();
+            } else if (key === 'Escape') {
+                clearDisplay();
+            }
+        });
+    </script>
+</body>
+</html>
+
